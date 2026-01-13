@@ -1,0 +1,153 @@
+diff --git a/common/wscript b/common/wscript
+index 2a71a299..6089f654 100644
+--- a/common/wscript
++++ b/common/wscript
+@@ -24,6 +24,9 @@ import os
+ def configure(conf):
+     conf.env['BUILD_NETLIB'] = conf.env['SAMPLERATE']
+     conf.env['BUILD_ADAPTER'] = conf.env['SAMPLERATE']
++    if not conf.env['NET_STUFF']:
++        conf.env['BUILD_NETLIB'] = False
++        conf.env['BUILD_ADAPTER'] = False
+ 
+     if conf.env['IS_WINDOWS']:
+         try:
+@@ -461,7 +464,8 @@ def build(bld):
+         elif not bld.env['IS_WINDOWS']:
+             netlib.vnum = bld.env['JACK_API_VERSION']
+ 
+-    create_jack_process_obj(bld, 'netmanager', 'JackNetManager.cpp', serverlib)
++    if bld.env['NET_STUFF']:
++        create_jack_process_obj(bld, 'netmanager', 'JackNetManager.cpp', serverlib)
+ 
+     create_jack_process_obj(bld, 'profiler', 'JackProfiler.cpp', serverlib)
+ 
+diff --git a/wscript b/wscript
+index e5e32ca0..969fad0a 100644
+--- a/wscript
++++ b/wscript
+@@ -159,6 +159,10 @@ def options(opt):
+     alsa.check_cfg(
+             package='alsa >= 1.0.18',
+             args='--cflags --libs')
++    alsarawmidi = opt.add_auto_option(
++            'alsarawmidi',
++            help='Enable ALSA RAWMIDI driver',
++            conf_dest='BUILD_DRIVER_ALSARAWMIDI')
+     firewire = opt.add_auto_option(
+             'firewire',
+             help='Enable FireWire driver (FFADO)',
+@@ -185,6 +189,30 @@ def options(opt):
+             package='portaudio-2.0 >= 19',
+             uselib_store='PORTAUDIO',
+             args='--cflags --libs')
++    netlib = opt.add_auto_option(
++            'netlib',
++            help='Enable net library',
++            conf_dest='BUILD_NET_STUFF')
++    dummy = opt.add_auto_option(
++            'dummy',
++            help='Enable dummy driver',
++            conf_dest='BUILD_DRIVER_DUMMY')
++    loopback = opt.add_auto_option(
++            'loopback',
++            help='Enable loopback driver',
++            conf_dest='BUILD_DRIVER_LOOPBACK')
++    proxy = opt.add_auto_option(
++            'proxy',
++            help='Enable proxy driver',
++            conf_dest='BUILD_DRIVER_PROXY')
++    net = opt.add_auto_option(
++            'net',
++            help='Enable net driver',
++            conf_dest='BUILD_DRIVER_NET')
++    netone = opt.add_auto_option(
++            'netone',
++            help='Enable netone driver',
++            conf_dest='BUILD_DRIVER_NET1')
+     winmme = opt.add_auto_option(
+             'winmme',
+             help='Enable WinMME driver',
+@@ -649,32 +677,38 @@ def build_drivers(bld):
+     ]
+ 
+     # Create non-hardware driver objects. Lexically sorted.
+-    create_driver_obj(
+-        bld,
+-        target='dummy',
+-        source=dummy_src)
+-
+-    create_driver_obj(
+-        bld,
+-        target='loopback',
+-        source=loopback_src)
+-
+-    create_driver_obj(
+-        bld,
+-        target='net',
+-        source=net_src,
+-        use=['CELT'])
+-
+-    create_driver_obj(
+-        bld,
+-        target='netone',
+-        source=netone_src,
+-        use=['SAMPLERATE', 'CELT'])
+-
+-    create_driver_obj(
+-        bld,
+-        target='proxy',
+-        source=proxy_src)
++    if bld.env['BUILD_DRIVER_DUMMY']:
++        create_driver_obj(
++            bld,
++            target='dummy',
++            source=dummy_src)
++
++    if bld.env['BUILD_DRIVER_LOOPBACK']:
++        create_driver_obj(
++            bld,
++            target='loopback',
++            source=loopback_src)
++
++
++    if bld.env['BUILD_DRIVER_NET']:
++        create_driver_obj(
++            bld,
++            target='net',
++            source=net_src,
++            use=['CELT'])
++
++    if bld.env['BUILD_DRIVER_NET1']:
++        create_driver_obj(
++            bld,
++            target='netone',
++            source=netone_src,
++            use=['SAMPLERATE', 'CELT'])
++
++    if bld.env['BUILD_DRIVER_PROXY']:
++        create_driver_obj(
++            bld,
++            target='proxy',
++            source=proxy_src)
+ 
+     # Create hardware driver objects. Lexically sorted after the conditional,
+     # e.g. BUILD_DRIVER_ALSA.
+@@ -684,11 +718,12 @@ def build_drivers(bld):
+             target='alsa',
+             source=alsa_src,
+             use=['ALSA'])
+-        create_driver_obj(
+-            bld,
+-            target='alsarawmidi',
+-            source=alsarawmidi_src,
+-            use=['ALSA'])
++        if bld.env['BUILD_DRIVER_ALSARAWMIDI']:
++            create_driver_obj(
++                bld,
++                target='alsarawmidi',
++                source=alsarawmidi_src,
++                use=['ALSA'])
+ 
+     if bld.env['BUILD_DRIVER_FFADO']:
+         create_driver_obj(

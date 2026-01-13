@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE pkgmetadata SYSTEM "https://www.gentoo.org/dtd/metadata.dtd">
+<pkgmetadata>
+	<maintainer type="person">
+		<email>castix@onenetbeyond.org</email>
+		<name>castix</name>
+	</maintainer>
+	<maintainer type="project">
+		<email>proaudio@gentoo.org</email>
+		<name>Gentoo ProAudio Project</name>
+	</maintainer>
+	<use>
+		<flag name="none">Autostart disabled (default)</flag>
+		<flag name="classic">Autostart classic jackd</flag>
+		<flag name="dbus">Autostart with dbus</flag>
+		<flag name="metadata-db">Enable BDB for metadata API</flag>
+		<flag name="pam">Add basic realtime configuration via <pkg>sys-auth/realtime-base</pkg></flag>
+		<flag name="ieee1394">FireWrire support (FFADO)</flag>
+		<flag name="tools">Pull basic tools (e.g. jack_lsp/connect) from <pkg>media-sound/jack-example-tools</pkg></flag>
+		<flag name="netlib">Build networking library</flag>
+		<flag name="net">Build net jack driver</flag>
+		<flag name="netone">Build net1 jack driver</flag>
+		<flag name="dummy">Build dummy jack driver</flag>
+		<flag name="loopback">Build loopback jack driver</flag>
+		<flag name="proxy">Build proxy jack driver</flag>
+		<flag name="rawmidi">Build alsa rawmidi jack driver</flag>
+	</use>
+	<upstream>
+		<remote-id type="gitea.lasish.org">ladish/jack2</remote-id>
+	</upstream>
+</pkgmetadata>
