@@ -1,0 +1,106 @@
+diff --git a/common/wscript b/common/wscript
+index 2a71a299..99897e78 100644
+--- a/common/wscript
++++ b/common/wscript
+@@ -24,6 +24,9 @@ import os
+ def configure(conf):
+     conf.env['BUILD_NETLIB'] = conf.env['SAMPLERATE']
+     conf.env['BUILD_ADAPTER'] = conf.env['SAMPLERATE']
++    if not conf.env['NET_STUFF']:
++        conf.env['BUILD_NETLIB'] = False
++        conf.env['BUILD_ADAPTER'] = False
+ 
+     if conf.env['IS_WINDOWS']:
+         try:
+--- a/common/wscript
++++ b/common/wscript
+@@ -35,6 +38,10 @@ def configure(conf):
+             header_name=['windows.h', 'mmsystem.h'], lib='winmm', uselib_store='WINMM', define_name='HAVE_MMSYSTEM_H'
+         )
+         conf.check(header_name=['windows.h', 'psapi.h'], lib='psapi', uselib_store='PSAPI', define_name='HAVE_PSAPI_H')
++    else:
++        if conf.env['AUTOSTART_METHOD'] == 'dbus':
++            conf.env.DBUS1_includes = [incl[2:] for incl in conf.check_cfg(package='dbus-1', args='--cflags', uselib_store='DBUS1').strip().split(' ')]
++            conf.env.DBUS1_links = conf.check_cfg(package='dbus-1', args='--libs', uselib_store='DBUS1').strip().split(' ')
+ 
+ 
+ def create_jack_process_obj(bld, target, sources, uselib=None, framework=None):
+@@ -200,7 +207,9 @@ def build(bld):
+         bld.install_files(clientlib.install_path, [os.path.join(buildbindir, 'lib%s.def' % clientlib.target)])
+ 
+     if bld.env['AUTOSTART_METHOD'] == 'dbus':
+-        clientlib.use.append('DBUS-1')
++        clientlib.use.append('DBUS1')  # does nothing?
++        clientlib.includes += bld.env.DBUS1_includes
++        clientlib.env.append_value('LINKFLAGS', bld.env.DBUS1_links)
+     clientlib.source = [] + common_libsources
+     clientlib.source += [
+         'JackLibClient.cpp',
+@@ -301,8 +310,13 @@ def build(bld):
+         'JackDriverLoader.cpp',
+         'JackServerGlobals.cpp',
+         'JackControlAPI.cpp',
+-        'JackNetTool.cpp',
+-        'JackNetInterface.cpp',
++    ]
++    if bld.env['NET_STUFF']:
++        serverlib.source += [
++            'JackNetTool.cpp',
++            'JackNetInterface.cpp',
++        ]
++    serverlib.source += [
+         'JackArgParser.cpp',
+         'JackRequestDecoder.cpp',
+         'JackMidiAsyncQueue.cpp',
+@@ -319,36 +333,15 @@ def build(bld):
+         'JackMetadata.cpp',
+         ]
+ 
+-    if bld.env['IS_LINUX']:
+-        serverlib.source += [
+-            '../posix/JackSocketServerChannel.cpp',
+-            '../posix/JackSocketNotifyChannel.cpp',
+-            '../posix/JackSocketServerNotifyChannel.cpp',
+-            '../posix/JackNetUnixSocket.cpp',
+-            ]
+-
+-    if bld.env['IS_FREEBSD']:
+-        serverlib.source += [
+-            '../posix/JackSocketServerChannel.cpp',
+-            '../posix/JackSocketNotifyChannel.cpp',
+-            '../posix/JackSocketServerNotifyChannel.cpp',
+-            '../posix/JackNetUnixSocket.cpp',
+-            ]
+-
+-    if bld.env['IS_SUN']:
++    if not bld.env['IS_WINDOWS']:  # linux, freebsd, macosx
+         serverlib.source += [
+             '../posix/JackSocketServerChannel.cpp',
+             '../posix/JackSocketNotifyChannel.cpp',
+             '../posix/JackSocketServerNotifyChannel.cpp',
+-            '../posix/JackNetUnixSocket.cpp',
+-            ]
+-
+-    if bld.env['IS_MACOSX']:
+-        serverlib.source += [
+-            '../posix/JackSocketServerChannel.cpp',
+-            '../posix/JackSocketNotifyChannel.cpp',
+-            '../posix/JackSocketServerNotifyChannel.cpp',
+-            '../posix/JackNetUnixSocket.cpp',
++        ]
++        if bld.env['NET_STUFF']:
++            serverlib.source += [
++                '../posix/JackNetUnixSocket.cpp',
+             ]
+ 
+     if bld.env['IS_WINDOWS']:
+@@ -461,7 +454,8 @@ def build(bld):
+         elif not bld.env['IS_WINDOWS']:
+             netlib.vnum = bld.env['JACK_API_VERSION']
+ 
+-    create_jack_process_obj(bld, 'netmanager', 'JackNetManager.cpp', serverlib)
++    if bld.env['NET_STUFF']:
++        create_jack_process_obj(bld, 'netmanager', 'JackNetManager.cpp', serverlib)
+ 
+     create_jack_process_obj(bld, 'profiler', 'JackProfiler.cpp', serverlib)
+ 

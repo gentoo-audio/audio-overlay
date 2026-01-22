@@ -16,7 +16,7 @@ HOMEPAGE="https://jackaudio.org/"
 
 LICENSE="GPL-2+ LGPL-2.1+"
 SLOT="0"
-IUSE="doc"
+IUSE="doc dummy"
 REQUIRED_USE="
 	${PYTHON_REQUIRED_USE}
 "
@@ -24,10 +24,11 @@ REQUIRED_USE="
 DEPEND="
 	dev-libs/expat[${MULTILIB_USEDEP}]
 	sys-apps/dbus[${MULTILIB_USEDEP}]
+	media-sound/jack2
+	dummy? ( media-sound/jack2[dummy] )
 "
 RDEPEND="
 	${DEPEND}
-	media-sound/jack
 "
 BDEPEND="
 	${PYTHON_DEPS}
@@ -39,12 +40,19 @@ PDEPEND=""
 
 DOCS=( AUTHORS NEWS.rst README.adoc )
 
+KEYWORDS="amd64"
+
 PATCHES=(
 	"${FILESDIR}"/version-fixed.patch
+	#"${FILESDIR}"/enable-debug-xmlparsing.patch
 )
 
 src_prepare() {
 	default
+
+	if ! use dummy; then
+		eapply "${FILESDIR}"/no_dummy.patch
+	fi
 
 	python_fix_shebang waf
 	multilib_copy_sources

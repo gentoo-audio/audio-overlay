@@ -1,0 +1,31 @@
+diff --git a/dbus/xml_expat.c b/dbus/xml_expat.c
+index 74177dfb..e03961d2 100644
+--- a/dbus/xml_expat.c
++++ b/dbus/xml_expat.c
+@@ -100,7 +100,7 @@ jack_controller_settings_callback_elstart(void *data, const char *el, const char
+         return;
+     }
+ 
+-    //jack_info("<%s>", el);
++    jack_info("<%s>", el);
+ 
+     if (strcmp(el, "jack") == 0)
+     {
+@@ -185,7 +185,7 @@ jack_controller_settings_callback_elend(void *data, const char *el)
+         return;
+     }
+ 
+-    //jack_info("</%s> (depth = %d)", el, context_ptr->address_index);
++    jack_info("</%s> (depth = %d)", el, context_ptr->address_index);
+ 
+     if (strcmp(el, "option") == 0)
+     {
+@@ -206,7 +206,7 @@ jack_controller_settings_callback_elend(void *data, const char *el)
+     }
+     else if (context_ptr->container != NULL)
+     {
+-        //jack_info("'%s'", context_ptr->container);
++        jack_info("'%s'", context_ptr->container);
+         free(context_ptr->container);
+         context_ptr->container = NULL;
+         context_ptr->address_index--;
