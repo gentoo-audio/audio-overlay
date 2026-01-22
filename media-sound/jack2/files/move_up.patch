@@ -1,0 +1,49 @@
+diff --git a/wscript b/wscript
+index e5e32ca0..65789028 100644
+--- a/wscript
++++ b/wscript
+@@ -323,6 +323,22 @@ def configure(conf):
+             define_name='HAVE_PPOLL',
+             mandatory=False)
+ 
++    if Options.options.autostart not in ['default', 'classic', 'dbus', 'none']:
++        conf.fatal('Invalid autostart value "' + Options.options.autostart + '"')
++
++    if Options.options.autostart == 'default':
++        conf.env['AUTOSTART_METHOD'] = 'none'
++    else:
++        conf.env['AUTOSTART_METHOD'] = Options.options.autostart
++
++    conf.define('JACK_VERSION', VERSION)
++    conf.define('LIBDIR', conf.env['LIBDIR'])
++
++    if conf.env['AUTOSTART_METHOD'] == 'dbus':
++        conf.define('USE_LIBDBUS_AUTOLAUNCH', 1)
++    elif conf.env['AUTOSTART_METHOD'] == 'classic':
++        conf.define('USE_CLASSIC_AUTOLAUNCH', 1)
++
+     conf.recurse('common')
+ 
+     conf.env['LIB_PTHREAD'] = ['pthread']
+@@ -366,21 +382,6 @@ def configure(conf):
+         flags.add_candcxx('-g')
+         flags.add_link('-g')
+ 
+-    if Options.options.autostart not in ['default', 'classic', 'dbus', 'none']:
+-        conf.fatal('Invalid autostart value "' + Options.options.autostart + '"')
+-
+-    if Options.options.autostart == 'default':
+-        conf.env['AUTOSTART_METHOD'] = 'none'
+-    else:
+-        conf.env['AUTOSTART_METHOD'] = Options.options.autostart
+-
+-    conf.define('JACK_VERSION', VERSION)
+-    conf.define('LIBDIR', conf.env['LIBDIR'])
+-
+-    if conf.env['AUTOSTART_METHOD'] == 'dbus':
+-        conf.define('USE_LIBDBUS_AUTOLAUNCH', 1)
+-    elif conf.env['AUTOSTART_METHOD'] == 'classic':
+-        conf.define('USE_CLASSIC_AUTOLAUNCH', 1)
+ 
+     conf.define('CLIENT_NUM', Options.options.clients)
+     conf.define('PORT_NUM_FOR_CLIENT', Options.options.application_ports)

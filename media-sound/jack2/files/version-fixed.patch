@@ -1,0 +1,18 @@
+diff --git a/wscript b/wscript
+@@ -769,15 +784,7 @@ def git_ver(self):
+                 self.ver = "tarball"
+             return
+ 
+-    if os.access('./.git', os.R_OK):
+-        self.ver = bld.cmd_and_log("LANG= git rev-parse HEAD", quiet=Context.BOTH).splitlines()[0]
+-        if bld.cmd_and_log("LANG= git diff-index --name-only HEAD", quiet=Context.BOTH).splitlines():
+-            self.ver += "-dirty"
+-
+-        Logs.pprint('BLUE', "git revision " + self.ver)
+-    else:
+-        self.ver = "unknown"
+-
++    self.ver = "2.23.1-gentoo"
+     fi = open(header, 'w')
+     fi.write('#define GIT_VERSION "%s"\n' % self.ver)
+     fi.close()

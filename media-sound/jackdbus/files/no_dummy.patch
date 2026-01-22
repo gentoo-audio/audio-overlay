@@ -1,0 +1,13 @@
+diff --git a/dbus/controller_internal.h b/dbus/controller_internal.h
+index 4085f285..ae49fa85 100644
+--- a/dbus/controller_internal.h
++++ b/dbus/controller_internal.h
+@@ -72,7 +72,7 @@ struct jack_controller
+     long pending_save;          /* uptime seconds */
+ };
+ 
+-#define DEFAULT_DRIVER "dummy"
++#define DEFAULT_DRIVER "alsa"
+ 
+ #define JACK_CONF_HEADER_TEXT                       \
+     "JACK settings, as persisted by D-Bus object.\n"        \
