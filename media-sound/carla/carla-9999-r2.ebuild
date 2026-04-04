@@ -26,7 +26,7 @@ IUSE="alsa gtk gtk2 opengl osc pulseaudio rdf sf2 sndfile X"
 REQUIRED_USE="${PYTHON_REQUIRED_USE}"
 
 RDEPEND="${PYTHON_DEPS}
-	$(python_gen_cond_dep 'dev-python/pyqt6[gui,opengl?,svg,widgets,${PYTHON_USEDEP}]')
+	$(python_gen_cond_dep '>=dev-python/pyqt6-6.10.2[gui,opengl(+),svg,widgets,${PYTHON_USEDEP}]')
 	virtual/jack
 	alsa? ( media-libs/alsa-lib )
 	gtk? ( x11-libs/gtk+:3 )
@@ -63,10 +63,12 @@ src_compile() {
 		HAVE_ZYN_DEPS=false
 		HAVE_ZYN_UI_DEPS=false
 		HAVE_QT4=false
-		HAVE_QT4=false
+		HAVE_QT5=false
 		HAVE_QT6=true
 		HAVE_PYQT5=true
+		HAVE_PYQT6=true
 		DEFAULT_QT=6
+		HAVE_X11=true
 		HAVE_ALSA=$(usex alsa true false)
 		HAVE_FLUIDSYNTH=$(usex sf2 true false)
 		HAVE_GTK2=$(usex gtk2 true false)
@@ -74,7 +76,6 @@ src_compile() {
 		HAVE_LIBLO=$(usex osc true false)
 		HAVE_PULSEAUDIO=$(usex pulseaudio true false)
 		HAVE_SNDFILE=$(usex sndfile true false)
-		HAVE_X11=$(usex X true false)
 	)
 
 	# Print which options are enabled/disabled
