@@ -32,8 +32,7 @@ RDEPEND=">=x11-libs/libXinerama-1.1.6
 	>=media-libs/mesa-26.0.3
 	>=media-libs/fontconfig-2.17.1
 	>=media-libs/freetype-2.14.3[X,harfbuzz]
-
-	curl? ( >=net-misc/curl )
+	curl? ( net-misc/curl )
 	alsa? ( >=media-libs/alsa-lib-1.2.15.3 )
 	jack? ( >=media-sound/jack2-1.9.22 )
 	ladspa? ( >=media-libs/ladspa-sdk-1.17-r2 )
