@@ -16,7 +16,7 @@ LICENSE="GPL-2"
 SLOT="0"
 KEYWORDS=""
 
-IUSE="debug doc lash"
+IUSE="debug doc lash gtk2"
 RESTRICT="mirror"
 REQUIRED_USE="${PYTHON_REQUIRED_USE}"
 
@@ -26,6 +26,11 @@ RDEPEND="media-libs/alsa-lib
 	dev-libs/cdbus
 	dev-libs/expat
 	lash? ( !media-sound/lash )
+	gtk2? (
+		x11-libs/gtk+:2
+		gui-libs/libgnomecanvasmm
+		dev-libs/cdbus
+	)
 	${PYTHON_DEPS}"
 DEPEND="${RDEPEND}"
 BDEPEND="
@@ -50,6 +55,7 @@ src_configure() {
 		$(usex debug --debug '')
 		$(usex doc --doxygen '')
 		$(usex lash '--enable-liblash' '')
+		$(usex gtk2 '--enable-gladish' '')
 	)
 
 	waf-utils_src_configure "${mywafconfargs[@]}"
