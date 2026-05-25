@@ -1,28 +1,23 @@
-# Copyright 1999-2023 Gentoo Authors
+# Copyright 1999-2026 Gentoo Authors
 # Distributed under the terms of the GNU General Public License v2
 
 EAPI=8
 
-PYTHON_COMPAT=( python3_{9..11} )
+PYTHON_COMPAT=( python3_{12..14} )
 PYTHON_REQ_USE='threads(+)'
 
-inherit flag-o-matic python-single-r1 waf-utils
+inherit flag-o-matic python-single-r1 waf-utils git-r3
 
 DESCRIPTION="LADI Session Handler - a session management system for JACK applications"
 HOMEPAGE="https://ladish.org"
-if [[ ${PV} == *9999 ]]; then
-	inherit git-r3
-	EGIT_REPO_URI="https://github.com/LADI/ladish.git"
-	EGIT_BRANCH="main"
-else
-	SRC_URI="https://github.com/LADI/ladish/archive/${P}.tar.gz"
-	KEYWORDS="~amd64"
-fi
+EGIT_REPO_URI="https://github.com/LADI/${PN}.git"
+EGIT_BRANCH="main"
 LICENSE="GPL-2"
 SLOT="0"
-RESTRICT="mirror"
+KEYWORDS=""
 
-IUSE="debug doc lash"
+IUSE="debug doc lash gtk"
+RESTRICT="mirror"
 REQUIRED_USE="${PYTHON_REQUIRED_USE}"
 
 RDEPEND="media-libs/alsa-lib
@@ -31,14 +26,18 @@ RDEPEND="media-libs/alsa-lib
 	dev-libs/cdbus
 	dev-libs/expat
 	lash? ( !media-sound/lash )
+	gtk? (
+		x11-libs/gtk+:2
+		gui-libs/libgnomecanvasmm
+		dev-libs/cdbus
+	)
 	${PYTHON_DEPS}"
 DEPEND="${RDEPEND}"
 BDEPEND="
 	dev-util/intltool
 	virtual/pkgconfig
 
-	doc? ( app-text/doxygen )
-"
+	doc? ( app-text/doxygen )"
 
 QA_SONAME=( ".*/libalsapid.so" )
 
@@ -56,14 +55,18 @@ src_configure() {
 		$(usex debug --debug '')
 		$(usex doc --doxygen '')
 		$(usex lash '--enable-liblash' '')
+		$(usex gtk '--enable-gladish' '')
 	)
+
 	waf-utils_src_configure "${mywafconfargs[@]}"
 }
 
 src_install() {
-	use doc && HTML_DOCS="${S}/build/default/html/*"
+	if use doc ; then
+		dodoc -r build/default/html/
+	fi
+
 	waf-utils_src_install
 	python_fix_shebang "${ED}"
-
-	rm "${ED}/usr/share/ladish/COPYING" || die
+	rm "${ED}/usr/share/ladish/COPYING" || die 'failed to remove "COYPING".'
 }
